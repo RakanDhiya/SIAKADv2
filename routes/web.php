@@ -109,6 +109,8 @@ Route::middleware('auth')->group(function () {
         Route::get('reports/students', [ReportController::class, 'students'])->name('reports.students');
         Route::get('reports/attendance', [ReportController::class, 'attendance'])->name('reports.attendance');
         Route::get('reports/scores', [ReportController::class, 'scores'])->name('reports.scores');
+
+        Route::get('submissions/{submission}/download', [SubmissionController::class, 'download'])->name('submissions.download');
     });
 
     // ---------- Siswa dan Orang Tua ----------
@@ -119,6 +121,7 @@ Route::middleware('auth')->group(function () {
         Route::get('materi', [MeController::class, 'materials'])->name('me.materials');
         Route::get('tugas', [MeController::class, 'assignments'])->name('me.assignments');
         Route::get('tugas/{assignment}', [MeController::class, 'assignment'])->name('me.assignments.show');
+        Route::get('tugas/{assignment}/submission/download', [MeController::class, 'downloadSubmission'])->name('me.submissions.download');
     });
 
     // Mengumpulkan tugas: hanya siswa.

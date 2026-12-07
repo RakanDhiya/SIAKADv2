@@ -132,20 +132,20 @@
 {{-- Sidebar utama --}}
 <aside
     id="sidebar"
-    class="fixed inset-y-0 left-0 z-50 flex h-screen w-[240px] shrink-0 -translate-x-full flex-col overflow-hidden border-r border-[#E8ECE9] bg-white text-[#52635C] shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:translate-x-0 lg:shadow-none print:hidden"
+    class="fixed inset-y-0 left-0 z-50 flex h-screen w-[240px] shrink-0 -translate-x-full flex-col overflow-hidden border-r border-[#31594D] bg-[#0B3F35] text-[#D5E2DB] shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:translate-x-0 lg:shadow-none print:hidden"
 >
     {{-- Brand --}}
-    <div class="flex h-[68px] shrink-0 items-center gap-2.5 border-b border-[#E8ECE9] px-5">
+    <div class="flex h-[68px] shrink-0 items-center gap-2.5 border-b border-[#31594D] px-5">
         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#159B82] text-white">
             <span class="text-sm font-bold">S</span>
         </div>
 
         <div class="min-w-0">
-            <h2 class="font-display text-[20px] font-semibold leading-none tracking-tight text-[#159B82]">
+            <h2 class="font-display text-[20px] font-semibold leading-none tracking-tight text-[#F5F3E9]">
                 SIAKAD
             </h2>
 
-            <p class="mt-1 text-[8px] font-medium uppercase tracking-[0.16em] text-[#8B9992]">
+            <p class="mt-1 text-[8px] font-medium uppercase tracking-[0.16em] text-[#B9CEC3]">
                 Academic System
             </p>
         </div>
@@ -161,7 +161,7 @@
 
                 {{-- Label kategori --}}
                 @if ($group['label'])
-                    <p class="mb-2.5 px-3 pt-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#91A099]">
+                    <p class="mb-2.5 px-3 pt-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#91B5A5]">
                         {{ $group['label'] }}
                     </p>
                 @endif
@@ -177,9 +177,9 @@
                                 href="{{ route($route) }}"
                                 @if ($active) aria-current="page" @endif
                                 class="group flex min-h-[40px] items-center gap-3 rounded-lg px-3 py-2 transition-all duration-200
-                                    {{ $active
-                                        ? 'bg-[#159B82] text-white shadow-sm'
-                                        : 'text-[#64736C] hover:bg-[#EDF6F2] hover:text-[#12836E]' }}"
+                                {{ $active
+                                    ? 'bg-[#167A67] text-white shadow-sm'
+                                    : 'text-[#D5E2DB] hover:bg-[#145447] hover:text-white' }}
                             >
                                 {{-- Icon --}}
                                 <span class="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
@@ -318,12 +318,12 @@
     </nav>
 
     {{-- Footer --}}
-    <div class="shrink-0 border-t border-[#E8ECE9] px-5 py-4">
-        <p class="text-[11px] font-semibold tracking-wide text-[#52635C]">
+    <div class="shrink-0 border-t border-[#31594D] px-5 py-4">
+        <p class="text-[11px] font-semibold tracking-wide text-[#F5F3E9]">
             SIAKAD V2
         </p>
 
-        <p class="mt-1 text-[9px] text-[#98A39E]">
+        <p class="mt-1 text-[9px] text-[#AFC9BD]">
             Sistem Informasi Akademik
         </p>
     </div>
@@ -340,7 +340,7 @@
 <style>
     .sidebar-scrollbar {
         scrollbar-width: thin;
-        scrollbar-color: #DCE5E0 transparent;
+        scrollbar-color: #54776B transparent;
     }
 
     .sidebar-scrollbar::-webkit-scrollbar {
@@ -353,10 +353,10 @@
 
     .sidebar-scrollbar::-webkit-scrollbar-thumb {
         border-radius: 999px;
-        background: #DCE5E0;
+        background: #54776B;
     }
 
     .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: #B8C9BF;
+        background: #83A99A;
     }
 </style>

@@ -37,6 +37,21 @@ class MeController extends Controller
         return fn ($q) => $q->where('classroom_id', $ctx['classroomId'])->where('semester_id', $ctx['semester']?->id);
     }
 
+    private function findAccessibleAssignment(array $ctx, $id): Assignment
+    {
+        abort_unless(
+            $ctx['student'] && $ctx['classroomId'] && $ctx['semester'],
+            404
+        );
+
+        return Assignment::with('teachingAssignment.subject')
+            ->whereHas('teachingAssignment', function ($q) use ($ctx) {
+                $q->where('classroom_id', $ctx['classroomId'])
+                    ->where('semester_id', $ctx['semester']->id);
+            })
+            ->findOrFail($id);
+    }
+
     public function schedule(Request $request)
     {
         $ctx = $this->context($request);
@@ -50,6 +65,7 @@ class MeController extends Controller
 
         return view('modules.me.schedule', $ctx + ['schedules' => $schedules]);
     }
+
 
     public function scores(Request $request)
     {
@@ -126,23 +142,54 @@ class MeController extends Controller
     public function assignment(Request $request, $id)
     {
         $ctx = $this->context($request);
-        $assignment = Assignment::with('teachingAssignment.subject')->findOrFail($id);
-
-        abort_unless($ctx["student"] && (int) $assignment->teachingAssignment->classroom_id === (int) $ctx["classroomId"], 404);
+        $assignment = $this->findAccessibleAssignment($ctx, $id);
 
         $submission = Submission::where('assignment_id', $assignment->id)
-            ->where('student_id', $ctx['student']->id)->first();
+            ->where('student_id', $ctx['student']->id)
+            ->first();
 
-        return view('modules.me.assignment', $ctx + ['assignment' => $assignment, 'submission' => $submission]);
+        return view('modules.me.assignment', $ctx + [
+            'assignment' => $assignment,
+            'submission' => $submission,
+        ]);
+    }
+
+    public function downloadSubmission(Request $request, $id)
+    {
+        $ctx = $this->context($request);
+        $assignment = $this->findAccessibleAssignment($ctx, $id);
+
+        $submission = Submission::where('assignment_id', $assignment->id)
+            ->where('student_id', $ctx['student']->id)
+            ->firstOrFail();
+
+        abort_unless($submission->file_path, 404);
+
+        abort_unless(
+            Storage::disk('local')->exists($submission->file_path),
+            404
+        );
+
+        return Storage::disk('local')->download($submission->file_path);
     }
 
     public function submit(Request $request, $id)
     {
         $student = $request->user()->student;
+
         abort_unless($student, 403, 'Akun ini belum ditautkan ke data siswa.');
 
-        $assignment = Assignment::with('teachingAssignment')->findOrFail($id);
-        abort_unless((int) $assignment->teachingAssignment->classroom_id === (int) $student->activeEnrollment?->classroom_id, 404);
+        $semester = Semester::active();
+        $classroomId = $student->activeEnrollment?->classroom_id;
+
+        abort_unless($semester && $classroomId, 404);
+
+        $assignment = Assignment::with('teachingAssignment')
+            ->whereHas('teachingAssignment', function ($q) use ($semester, $classroomId) {
+                $q->where('classroom_id', $classroomId)
+                    ->where('semester_id', $semester->id);
+            })
+            ->findOrFail($id);
 
         $submission = Submission::where('assignment_id', $assignment->id)->where('student_id', $student->id)->first();
 
@@ -158,16 +205,25 @@ class MeController extends Controller
         $payload = ['content' => $data['content'] ?? null, 'submitted_at' => now()];
 
         if ($request->hasFile('file')) {
-            if ($submission?->file_path) {
-                Storage::disk('public')->delete($submission->file_path);
+            $newFilePath = $request->file('file')->store('submissions', 'local');
+
+            if (! $newFilePath) {
+                return back()->with('error', 'Gagal menyimpan berkas. Silakan coba lagi.');
             }
-            $payload['file_path'] = $request->file('file')->store('submissions', 'public');
+
+            $payload['file_path'] = $newFilePath;
         }
+
+        $oldFilePath = $submission?->file_path;
 
         Submission::updateOrCreate(
             ['assignment_id' => $assignment->id, 'student_id' => $student->id],
             $payload
         );
+
+        if ($request->hasFile('file') && $oldFilePath) {
+            Storage::disk('local')->delete($oldFilePath);
+        }
 
         return redirect()->route('me.assignments.show', $assignment->id)
             ->with('success', 'Tugas berhasil dikumpulkan.');

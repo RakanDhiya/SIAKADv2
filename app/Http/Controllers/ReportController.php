@@ -18,14 +18,62 @@ class ReportController extends Controller
 
     public function students(Request $request)
     {
-        $students = Student::with('activeEnrollment.classroom')
-            ->when($request->query('classroom_id'), fn ($q, $c) => $q->whereHas('activeEnrollment', fn ($e) => $e->where('classroom_id', $c)))
-            ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
-            ->orderBy('name')->get();
+        $teacherId = $this->teacherId();
+
+        // Daftar kelas yang boleh dilihat.
+        $classroomQuery = Classroom::with('academicYear')
+            ->orderByDesc('academic_year_id')
+            ->orderBy('name');
+
+        if ($teacherId) {
+            $classroomQuery->whereHas('teachingAssignments', function ($q) use ($teacherId) {
+                $q->where('teacher_id', $teacherId);
+            });
+        }
+
+        $classrooms = $classroomQuery->get()
+            ->mapWithKeys(fn ($c) => [
+                $c->id => $c->name.' ('.($c->academicYear->name ?? '-').')',
+            ])
+            ->all();
+
+        $classroomId = $request->query('classroom_id');
+
+        // Guru tidak boleh memilih kelas di luar kewenangannya.
+        if ($teacherId && $classroomId) {
+            abort_unless(
+                array_key_exists((int) $classroomId, $classrooms),
+                404
+            );
+        }
+
+        // Ambil siswa sesuai kewenangan.
+        $studentQuery = Student::with('activeEnrollment.classroom');
+
+        if ($teacherId) {
+            $studentQuery->whereHas(
+                'activeEnrollment.classroom.teachingAssignments',
+                function ($q) use ($teacherId) {
+                    $q->where('teacher_id', $teacherId);
+                }
+            );
+        }
+
+        $students = $studentQuery
+            ->when($classroomId, fn ($q, $c) =>
+                $q->whereHas('activeEnrollment', fn ($e) =>
+                    $e->where('classroom_id', $c)
+                )
+            )
+            ->when($request->query('status'), fn ($q, $s) =>
+                $q->where('status', $s)
+            )
+            ->orderBy('name')
+            ->get();
 
         return view('modules.reports.students', [
             'students'   => $students,
-            'classrooms' => Classroom::options(),
+            'classrooms' => $classrooms,
             'statuses'   => Student::STATUSES,
         ]);
     }

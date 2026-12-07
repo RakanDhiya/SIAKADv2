@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\TeacherScope;
 use App\Models\Assignment;
+use App\Models\Submission;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
 /** Guru melihat pengumpulan tugas dan memberi nilai. */
@@ -19,6 +21,21 @@ class SubmissionController extends Controller
         abort_if($teacherId && (int) $assignment->teachingAssignment->teacher_id !== $teacherId, 404);
 
         return $assignment;
+    }
+
+    public function download($id)
+    {
+        $submission = Submission::findOrFail($id);
+
+        $this->findAssignment($submission->assignment_id);
+
+        abort_unless($submission->file_path, 404);
+        abort_unless(
+            Storage::disk('local')->exists($submission->file_path),
+            404
+        );
+
+        return Storage::disk('local')->download($submission->file_path);
     }
 
     public function index($id)

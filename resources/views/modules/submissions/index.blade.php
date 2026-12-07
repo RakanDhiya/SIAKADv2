@@ -32,21 +32,24 @@
                                             <p class="mt-1 max-w-md whitespace-pre-line">{{ $sub->content }}</p>
                                         @endif
                                         @if ($sub->file_path)
-                                            <a class="font-medium text-board-700 underline" target="_blank" href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($sub->file_path) }}">Berkas</a>
+                                            <a class="font-medium text-board-700 underline"
+                                            href="{{ route('submissions.download', $sub->id) }}">
+                                                Berkas
+                                            </a>
                                         @endif
                                     @endif
                                 </td>
                                 <td class="px-4 py-2.5">
                                     @if ($sub)
                                         <input type="number" min="0" max="{{ $assignment->max_score }}" step="0.01" name="score[{{ $sub->id }}]"
-                                               value="{{ old('score.'.$sub->id, $sub->score) }}"
-                                               class="w-24 rounded border border-board-200 px-2 py-1.5 focus:border-board-600 focus:outline-none">
+                                            value="{{ old('score.'.$sub->id, $sub->score) }}"
+                                            class="w-24 rounded border border-board-200 px-2 py-1.5 focus:border-board-600 focus:outline-none">
                                     @else — @endif
                                 </td>
                                 <td class="px-4 py-2.5">
                                     @if ($sub)
                                         <input type="text" maxlength="500" name="feedback[{{ $sub->id }}]" value="{{ old('feedback.'.$sub->id, $sub->feedback) }}"
-                                               class="w-full min-w-48 rounded border border-board-200 px-2 py-1.5 focus:border-board-600 focus:outline-none">
+                                            class="w-full min-w-48 rounded border border-board-200 px-2 py-1.5 focus:border-board-600 focus:outline-none">
                                     @else — @endif
                                 </td>
                             </tr>

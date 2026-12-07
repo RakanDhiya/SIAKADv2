@@ -18,7 +18,12 @@
                         <p class="whitespace-pre-line rounded bg-board-50 p-3">{{ $submission->content }}</p>
                     @endif
                     @if ($submission->file_path)
-                        <p><a class="font-medium text-board-700 underline" target="_blank" href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($submission->file_path) }}">Berkas terkirim</a></p>
+                        <p>
+                            <a class="font-medium text-board-700 underline"
+                            href="{{ route('me.submissions.download', $assignment->id) }}">
+                                Berkas terkirim
+                            </a>
+                        </p>
                     @endif
                     @if ($submission->graded_at)
                         <p class="pt-2 font-medium">Nilai: {{ $submission->score }} / {{ $assignment->max_score }}</p>
