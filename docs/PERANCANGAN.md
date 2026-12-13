@@ -509,11 +509,7 @@ flowchart TB
 
 ## 7. UI Design, Prototype, dan Design System
 
-Bagian ini menghubungkan rancangan konseptual dengan artefak visual yang dibuat menggunakan Stitch dan Figma.
-
-### 7.1 Stitch – Eksplorasi Layout dan User Flow
-
-Google Stitch digunakan untuk eksplorasi awal tata letak antarmuka, penyusunan komponen, dan pemetaan alur penggunaan halaman.
+Bagian ini menghubungkan rancangan konseptual dengan artefak visual yang dibuat menggunakan Figma.
 
 Fokus rancangan meliputi:
 
@@ -522,10 +518,6 @@ Fokus rancangan meliputi:
 - Penempatan kartu ringkasan, tabel, dan komponen informasi.
 - Eksplorasi halaman Data Master.
 - Pemetaan alur navigasi dari Dashboard menuju Data Master.
-
-**Project Stitch:** [Buka Project Stitch](https://stitch.google.com/projects/3806317566157101399)
-
-### 7.2 Figma – Design System dan High-Fidelity Design
 
 Figma digunakan untuk menyusun Design System awal dan rancangan high-fidelity, dengan cakupan minimum:
 
